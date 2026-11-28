@@ -37,6 +37,14 @@ test('embedQuery maps upstream errors',async()=>{
   }finally{globalThis.fetch=original;}
 });
 
+test('embedQuery wraps network failures into a readable message',async()=>{
+  const original=globalThis.fetch;
+  try{
+    globalThis.fetch=async()=>{throw new TypeError('fetch failed');};
+    await assert.rejects(()=>embedQuery('x',config),error=>error.status===502&&/недоступен по адресу/.test(error.message));
+  }finally{globalThis.fetch=original;}
+});
+
 test('embedQuery rejects malformed embeddings',async()=>{
   const original=globalThis.fetch;
   try{

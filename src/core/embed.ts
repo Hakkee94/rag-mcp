@@ -19,16 +19,29 @@ export async function embedQuery(
   config: EmbedConfig,
   signal?: AbortSignal,
 ): Promise<number[]> {
-  const response = await fetch(`${config.base}/embeddings`, {
-    method: "POST",
-    headers: embedHeaders(config.apiKey),
-    body: JSON.stringify({model: config.model, input: [text]}),
-    redirect: "manual",
-    signal: AbortSignal.any(
-      [signal, AbortSignal.timeout(EMBED_TIMEOUT_MS)].filter(Boolean) as AbortSignal[],
-    ),
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${config.base}/embeddings`, {
+      method: "POST",
+      headers: embedHeaders(config.apiKey),
+      body: JSON.stringify({model: config.model, input: [text]}),
+      redirect: "manual",
+      signal: AbortSignal.any(
+        [signal, AbortSignal.timeout(EMBED_TIMEOUT_MS)].filter(Boolean) as AbortSignal[],
+      ),
+      cache: "no-store",
+    });
+  } catch (error) {
+    // Сетевые ошибки (сервер не запущен, DNS, таймаут) — самое частое
+    // на практике: оборачиваем в понятное сообщение вместо «fetch failed».
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new EmbedError("Эмбеддинг-сервис не ответил вовремя. Проверьте EMBED_BASE.", 504);
+    }
+    throw new EmbedError(
+      `Эмбеддинг-сервис недоступен по адресу ${config.base}. Запущен ли Ollama?`,
+      502,
+    );
+  }
 
   if (!response.ok) {
     throw new EmbedError(upstreamError(response.status), response.status >= 500 ? 502 : response.status);
