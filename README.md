@@ -65,3 +65,14 @@ Claude Desktop (`claude_desktop_config.json`) — аналогично, блок
 - `src/index.ts` — bootstrap MCP-сервера (stdio) и регистрация инструментов
 
 Проект разрабатывается итерациями с зелёным CI (тесты, линтер, типы, сборка) — код пишет AI-агент, автор направляет и проверяет.
+
+## Экосистема проектов
+
+Четыре связанных проекта одного портфолио:
+
+| Проект | Роль |
+|---|---|
+| [rag-chat](https://github.com/Hakkee94/rag-chat) | RAG-чат: полный конвейер и веб-интерфейс |
+| [rag-mcp](https://github.com/Hakkee94/rag-mcp) | База знаний как MCP-инструмент для Claude/ZCode |
+| [rag-agent](https://github.com/Hakkee94/rag-agent) | Python-агент с вызовом инструментов (FastAPI) |
+| [telegram-chat](https://github.com/Hakkee94/telegram-chat) | Telegram-клиент с AI-резюме переписки |
